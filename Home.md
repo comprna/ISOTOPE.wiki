@@ -16,9 +16,11 @@ output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/exonizatio
 python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --rep "${data_path}"/annotation/hg19_repeats_test.bed -o "${output_path}"
 ```
 
-From the file with the reads mapped to the junctions (readCounts_TEST.tab. This file could be extracted through Junckey), ISOTOPE will extract in this first part all the associated significant exonizations. The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) for obtaining splice site motifs. If provided ISOTOPE will look if the possible new exonizations are overlapping repeated regions or with low complexity DNA sequences. Here we provide a test bed file obtained through RepeatMasker (http://www.repeatmasker.org/).
+From the file with the reads mapped to the junctions (readCounts_TEST.tab. This file could be extracted through Junckey), ISOTOPE will extract in this first part all the associated significant exonizations. Any exon which junction boundaries have a number of reads above the selected threshold (by default 5) will be recovered. To assess the significance of each exonization recovered, we generate random intronic positions of the gene loci in which the exonization is located. We obtained the coverage of our exonizations and the random introns. In part 2 we will test the coverage of the exonizations with respect to the intronic regions by the empirical distribution.  
 
-Let's go wit part2:
+The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) for obtaining splice site motifs. If provided ISOTOPE will look if the possible new exonizations are overlapping repeated regions or with low complexity DNA sequences. Here we provide a test bed file obtained through RepeatMasker (http://www.repeatmasker.org/).
+
+Let's go with part2:
 
 ```
 ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
@@ -28,7 +30,7 @@ output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/exonizatio
 python "${ISOTOPE_path}"/exonizations_ISOTOPE_part2.py -r "${data_path}"/data/readCounts_TEST.tab --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --HLAclass /projects_rg/SCLC_cohorts/Smart/PHLAT/PHLAT_summary_ClassI.out --HLAtypes /projects_rg/SCLC_cohorts/tables/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan /projects_rg/SCLC_cohorts/tables/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /projects_rg/SCLC_cohorts/soft/netMHC-4.0/netMHC --netMHCpan /projects_rg/SCLC_cohorts/soft/netMHCpan-4.0/netMHCpan -mosea /users/genomics/juanluis/Software/MoSEA --orfs /genomics/users/juanluis/comprna/MxFinder/extract_orfs.py --rep "${data_path}"/annotation/hg19_repeats.bed -o "${output_path}" --username juanluis
 ```
 
-In this part2, all exonizations are evaluated if they would drive new open reading frames by comparing against the canonical transcript (all_exonizations_ORF.tab). For all those events giving rise to a new open reading frame an not likely to be degraded by non-sense mediated decay pathway, using NetMHC and NetMHCpan we evaluate the likelihood the translated peptides could be bound by MHC complex .
+In this part2, all exonizations are evaluated their significance according to test previously explained. If provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option). For all the significant exonizations, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). For all those events giving rise to a new open reading frame and not likely to be degraded by non-sense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex.
 
 Let's run the final part3:
 
