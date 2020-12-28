@@ -1,8 +1,10 @@
 Welcome to the ISOTOPE wiki!
 
+For the obtention of exonizations, neoskipping and A5_A3 events, the first input are the read counts mapped to all possible junctions in the genome. This file (readCounts.tab) is created through Junckey (https://github.com/comprna/Junckey#1-format-star-output). From these junctions, ISOTOPE will obtain splicing events.
+
 # Exonizations
 
-We have created a toy dataset with one of the examples on figure X with ERF gene, in which we detect a neoskipping events that is modifying the ORF. This change in the putative coding sequence could give rise to a region potentially recognize by the HLA system, increasing the likelihood to be recognized as a neoantigen.
+We have created a toy dataset with one of the genes (ERF) from which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). This change in the putative coding sequence could give rise to a region potentially recognize by the HLA system, increasing the likelihood to be recognized as a neoantigen.
 
 Let's run this part1:
 
@@ -11,10 +13,10 @@ ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
 data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
 output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/exonizations"
 
-python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --rep "${data_path}"/annotation/hg19_repeats.bed -o "${output_path}"
+python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --rep "${data_path}"/annotation/hg19_repeats_test.bed -o "${output_path}"
 ```
 
-From the file with the reads mapped to the junctions (readCounts_TEST.tab. This file could be extracted through Junckey), ISOTOPE will extract in this first part all the associated significant exonizations.
+From the file with the reads mapped to the junctions (readCounts_TEST.tab. This file could be extracted through Junckey), ISOTOPE will extract in this first part all the associated significant exonizations. The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) for obtaining splice site motifs. If provided ISOTOPE will look if the possible new exonizations are overlapping repeated regions or with low complexity DNA sequences. Here we provide a test bed file obtained through RepeatMasker (http://www.repeatmasker.org/).
 
 Let's go wit part2:
 
