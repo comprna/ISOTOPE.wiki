@@ -44,6 +44,25 @@ python "${ISOTOPE_path}"/exonizations_ISOTOPE_part3.py --HLAclass /projects_rg/S
 
 All the epitopes are evaluated to detect if these are actually neoepitopes gained because of the splicing alteration (exonizations_NetMHC-4.0_neoantigens_type_gained.tab, exonizations_NetMHCpan-4.0_neoantigens_type_gained.tab) or lost comparing against the self-antigens created by reference transcripts (exonizations_NetMHC-4.0_neoantigens_type_lost.tab, exonizations_NetMHCpan-4.0_neoantigens_type_lost.tab)
 
+# Alternative splice site
+
+Here we describe the steps for obtaining alternative splice site events. It's composed of 2 parts
+
+Let's run this part1:
+
+```
+conda activate python3.7
+module load R
+module load BEDTools
+
+ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
+data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
+output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/A5_A3"
+
+python "${ISOTOPE_path}"/A5_A3_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab  --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -c "${data_path}"/annotation/Ensembl_gene_conversion.txt -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --mxfinder /users/genomics/juanluis/Software/MxFinder --rep "${data_path}"/annotation/hg19_repeats.bed -o "${output_path}"  --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan --rep "${data_path}"/annotation/hg19_repeats_TEST.bed -o "${output_path}" --username juanluis
+```
+
+Let's go with part2 (TO DO):
 
 
 Necesary packages:
