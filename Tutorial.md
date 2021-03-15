@@ -24,7 +24,11 @@ python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/re
 
 ### Part2:
 
-In part 2 we will test the coverage of the exonizations with respect to the intronic regions by the empirical distribution. If provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option). For all the significant exonizations, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). For all those events giving rise to a new open reading frame and not likely to be degraded by non-sense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. We used both NetMHC and NetMHCpan. Both methods are very similar but there are some HLA types that are only covered by one of the methods. Users should feel free to choose either one or both outputs to analyze the predicted epitopes.  
+In part 2 we will test the coverage of the exonizations with respect to the intronic regions by the empirical distribution. If provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option). For all the significant exonizations, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). 
+
+If selected by the user (--tumor_specific), ISOTOPE will extract the tumor-specific events by comparing them against the GTEX database (https://www.gtexportal.org/home/) and Intropolis database (https://github.com/nellore/intropolis). We have extracted the SE values from GTEX using SUPPA (https://github.com/comprna/SUPPA). We provide this file ([chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)). Additionally, the user could provide some extra control files to compare with (--control_path). They should be in the same format as readCounts_TEST.tab. Any exonizations over the threshold count on these controls will be censored from our exonization candidates.
+
+For all those events giving rise to a new open reading frame and not likely to be degraded by non-sense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. We used both NetMHC and NetMHCpan. Both methods are very similar but there are some HLA types that are only covered by one of the methods. Users should feel free to choose either one or both outputs to analyze the predicted epitopes.  
 
 Again, this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with the last part3:
 
@@ -58,19 +62,15 @@ All the epitopes are evaluated to detect if these are actually neoepitopes gaine
 ```
 python "${ISOTOPE_path}"/A5_A3_ISOTOPE_part2.py --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan -o "${output_path}"
 ```
+
 # Neoskipping
 
-Part1:
+### Part1:
+
+In a similar way as with the exonizations, ISOTOPE will extract all the associated significant neoskipping events. To assess the significance of each event recovered, ISOTOPE compares the reads mapping to each event against random junctions obtained on the same gene by empirical distribution. For all the events passing the previous filters, ISOTOPE will evaluate the likelihood to generate new open reading frames with respect to the canonical associated transcript (A5_A3_ORF.tab). Finally, the translated peptides are evaluated for their affinity for the MHC complex. Again this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2:
+
 
 ```
-conda activate python3.7
-module load R
-module load BEDTools
-
-ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
-data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
-output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/neoskipping"
-
 python "${ISOTOPE_path}"/Neoskipping_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -c "${data_path}"/annotation/Ensembl_gene_conversion.txt -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --mxfinder /users/genomics/juanluis/Software/MxFinder --rep "${data_path}"/annotation/hg19_repeats.bed -o "${output_path}" --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan --rep "${data_path}"/annotation/hg19_repeats_TEST.bed -o "${output_path}" --username juanluis
 ```
 
