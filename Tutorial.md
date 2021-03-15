@@ -1,26 +1,33 @@
 Welcome to the ISOTOPE wiki!
 
+ISOTOPE allows you to obtain exonizations, neoskipping and A5_A3 events from junction read files and evaluate their immunogenic potential. In addition, it also evaluated the immunogenic potential of introns from intron abundance files. In this tutorial, we're gonna cover the necessary steps to recover each type of event. We provide some toy datasets for testing. If there is anything unclear or not working feel free to post an issue on GitHub and we will respond as soon as possible.
+
 For the obtention of exonizations, neoskipping and A5_A3 events, the first input are the read counts mapped to all possible junctions in the genome. This file (readCounts.tab) is created through Junckey (https://github.com/comprna/Junckey#1-format-star-output). From these junctions, ISOTOPE will obtain splicing events.
 
 # Exonizations
 
-We have created a toy dataset with one of the genes (ERF) from which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). This change in the putative coding sequence could give rise to a region potentially recognize by the HLA system, increasing the likelihood to be recognized as a neoantigen.
+We have created a toy dataset (readCounts_TEST.tab[https://github.com/comprna/ISOTOPE/blob/master/test_files/readCounts_TEST.tab]) with one of the genes (ERF) from which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). This change in the putative coding sequence could give rise to a region potentially recognize by the HLA system, increasing the likelihood to be recognized as a neoantigen. This file has been generated through Junckey (https://github.com/comprna/Junckey#1-format-star-output). Visit Junckey github to know how to extract junctions read counts from your files.
 
-Let's run this part1:
+### Part1:
+
+ISOTOPE will extract in this first part all the associated significant exonizations. Any exon which junction boundaries have a number of reads above the selected threshold (by default 5) will be recovered. This threshold could be changed by --thres. To assess the significance of each exonization recovered, we generate random intronic positions of the gene loci in which the exonization is located. We obtained the coverage of our exonizations of interest and the random introns. This step is computationally intensive and has been prepared to be parallelized. When all jobs have finished, we can proceed with part2.
+
+The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) for obtaining splice site motifs. If provided ISOTOPE will look if the possible new exonizations are falling on repeated regions or regions with low complexity DNA sequences. Here we provide a [test bed file](https://github.com/comprna/ISOTOPE/blob/master/test_files/hg19_repeats_TEST_f.bed) obtained through RepeatMasker (http://www.repeatmasker.org/).
+
+ISOTOPE_path is the path where the whole Github repository is located. data_path is the root path where the data will be stored. output_path is the path where the output files will be saved. Users should change these paths according to their system folders. We will refer to these paths in the rest of the tutorial.
 
 ```
 ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
 data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
 output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/exonizations"
 
-python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --rep "${data_path}"/annotation/hg19_repeats_test.bed -o "${output_path}"
+python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --rep "${data_path}"/annotation/hg19_repeats_TEST_f.bed -o "${output_path}"
 ```
 
-From the file with the reads mapped to the junctions (readCounts_TEST.tab. This file could be extracted through Junckey), ISOTOPE will extract in this first part all the associated significant exonizations. Any exon which junction boundaries have a number of reads above the selected threshold (by default 5) will be recovered. To assess the significance of each exonization recovered, we generate random intronic positions of the gene loci in which the exonization is located. We obtained the coverage of our exonizations and the random introns. In part 2 we will test the coverage of the exonizations with respect to the intronic regions by the empirical distribution.  
+### Part2:
 
-The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) for obtaining splice site motifs. If provided ISOTOPE will look if the possible new exonizations are overlapping repeated regions or with low complexity DNA sequences. Here we provide a test bed file obtained through RepeatMasker (http://www.repeatmasker.org/).
+In part 2 we will test the coverage of the exonizations with respect to the intronic regions by the empirical distribution. If provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option). For all the significant exonizations, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). For all those events giving rise to a new open reading frame and not likely to be degraded by non-sense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. 
 
-Let's go with part2:
 
 ```
 ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
@@ -29,8 +36,6 @@ output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/exonizatio
 
 python "${ISOTOPE_path}"/exonizations_ISOTOPE_part2.py -r "${data_path}"/data/readCounts_TEST.tab --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --HLAclass /projects_rg/SCLC_cohorts/Smart/PHLAT/PHLAT_summary_ClassI.out --HLAtypes /projects_rg/SCLC_cohorts/tables/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan /projects_rg/SCLC_cohorts/tables/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /projects_rg/SCLC_cohorts/soft/netMHC-4.0/netMHC --netMHCpan /projects_rg/SCLC_cohorts/soft/netMHCpan-4.0/netMHCpan -mosea /users/genomics/juanluis/Software/MoSEA --orfs /genomics/users/juanluis/comprna/MxFinder/extract_orfs.py --rep "${data_path}"/annotation/hg19_repeats.bed -o "${output_path}" --username juanluis
 ```
-
-In this part2, all exonizations are evaluated their significance according to test previously explained. If provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option). For all the significant exonizations, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). For all those events giving rise to a new open reading frame and not likely to be degraded by non-sense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex.
 
 Let's run the final part3:
 
@@ -111,19 +116,15 @@ python "${ISOTOPE_path}"/Neoskipping_ISOTOPE_part2.py --HLAclass "${data_path}"/
 
 # Intron retention (IR)
 
-For the analysis of IR changes the quantification of intron abundances needs to be computed. We provide a toy dataset for the tutorial (iso_tpm_introns_TEST.txt). This file has been obtained using kma(https://github.com/pachterlab/kma). In here each line is each intronic region and the columns are all the normalized abundances values for each of the samples (in this case TPM, but any normalized expression could be valid).
+For the analysis of IR changes the quantification of intron abundances needs to be computed. We provide a toy dataset for the tutorial [iso_tpm_introns_TEST.txt](https://github.com/comprna/ISOTOPE/blob/master/test_files/iso_tpm_introns_TEST.txt). This file has been obtained using kma (https://github.com/pachterlab/kma). Each line is an intronic region and the columns are all the normalized abundances values for each of the samples (in this case TPMs, but any normalized expression could be valid).
 
-In this part1, ISOTOPE will extract the tumor-specific introns by comparing them against GTEX database (https://www.gtexportal.org/home/) if flag --tumor_specific is set. We have extracted the IR values from GTEX using SUPPA(https://github.com/comprna/SUPPA). We provide this file in the tutorial (TO LINK). Additionally, the user could provide some extra control files to compare with (--introns_normal). They should be in the same format as iso_tpm_introns_TEST.txt. Any intron that is minimally expressed on these controls will be censored from our intronic candidates.
+In this part1, ISOTOPE will extract the tumor-specific introns by comparing them against the GTEX database (https://www.gtexportal.org/home/) if flag --tumor_specific is set. We have extracted the IR values from GTEX using SUPPA (https://github.com/comprna/SUPPA). We provide this file ([chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe)). Additionally, the user could provide some extra control files to compare with (--introns_normal). They should be in the same format as iso_tpm_introns_TEST.txt. Any intron that is minimally expressed (by default 1, user can change this value by --thres) on these controls will be censored from our intronic candidates.
 
 From the surviving introns from the previous step, we will check n random intronic loci on the same gene to test against our intronic abundances. This step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2: 
 
 Part1:
 
 ```
-conda activate python3.7
-module load R
-module load BEDTools
-
 ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
 data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
 output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/IR"
@@ -136,29 +137,14 @@ From all significant introns according to the previous test, ISOTOPE will evalua
 Part2:
 
 ```
-conda activate python3.7
-module load R
-module load BEDTools
-
-ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
-data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
-output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/IR"
-
 python "${ISOTOPE_path}"/IR_ISOTOPE_part2.py --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --mxfinder /users/genomics/juanluis/Software/MxFinder -o "${output_path}" --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan --username juanluis
 ```
+
 Part3 just summarised all calculations from part2. Epitopes are evaluated to detect if these are actually neoepitopes gained because of the splicing alteration (IR_NetMHC-4.0_neoantigens_type_gained.tab, IR_NetMHCpan-4.0_neoantigens_type_gained.tab) or lost comparing against the self-antigens created by reference transcripts (IR_NetMHC-4.0_neoantigens_type_lost.tab, IR_NetMHCpan-4.0_neoantigens_type_lost.tab)
 
 Part3:
 
 ```
-conda activate python3.7
-module load R
-module load BEDTools
-
-ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
-data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
-output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/IR"
-
 python "${ISOTOPE_path}"/IR_ISOTOPE_part3.py --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan -o "${output_path}" 
 ```
 Necessary packages:
