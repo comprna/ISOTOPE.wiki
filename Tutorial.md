@@ -4,7 +4,7 @@ For the obtention of exonizations, neoskipping and A5_A3 events, the first input
 
 # Exonizations
 
-We have created a toy dataset (readCounts_TEST.tab[https://github.com/comprna/ISOTOPE/blob/master/test_files/readCounts_TEST.tab]) with one of the genes (ERF) from which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). This change in the putative coding sequence could give rise to a region potentially recognize by the HLA system, increasing the likelihood to be recognized as a neoantigen. This file has been generated through Junckey (https://github.com/comprna/Junckey#1-format-star-output). Visit Junckey github to know how to extract junctions read counts from your files.
+We have created a toy dataset ([readCounts_TEST.tab](https://github.com/comprna/ISOTOPE/blob/master/test_files/readCounts_TEST.tab)) with one of the genes (ERF) from which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). This change in the putative coding sequence could give rise to a region potentially recognize by the HLA system, increasing the likelihood to be recognized as a neoantigen. This file has been generated through Junckey (https://github.com/comprna/Junckey#1-format-star-output). Visit Junckey github to know how to extract junctions read counts from your files.
 
 ### Part1:
 
