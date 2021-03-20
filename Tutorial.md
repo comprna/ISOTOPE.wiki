@@ -24,7 +24,7 @@ output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/exonizatio
 python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --rep "${data_path}"/annotation/hg19_repeats_TEST_f.bed -o "${output_path}"
 ```
 
-We detail here the description for each of the parameters (TO FINISH):
+We detail here the description for each of the parameters:
 
 - **-r**  | **--reads**: Required. Reads mapped to junctions (file obtained through [Junckey](https://github.com/comprna/Junckey#1-format-star-output))
 
@@ -32,25 +32,17 @@ We detail here the description for each of the parameters (TO FINISH):
 
 - **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the bootsrapping tests
 
-- **-p**  | **--pool-genes**: 
-  	  - Optional. Redefine genes by clustering together transcripts by genomic stranded overlap and sharing at least one exon.
-            It is crucial when creating ioe/ioi from annotations that are not loci-based, e.g.: RefSeq and UCSC genes.
+- **-g**  | **--gtf**: Required. Gtf annotation
 
-- **-e**  | **--event-type**: (only used for local AS events) space separated list of events to generate from the following list:
+- **-mosea**  | **--mosea**: Required. MoSEA path
 
-  - **SE**: Skipping exon (SE)
-  - **SS**: Alternative 5' (A5) or 3' (A3) splice sites (generates both)
-  - **MX**: Mutually Exclusive (MX) exons
-  - **RI**: Retained intron (RI)
-  - **FL**: Alternative First (AF) and Last (AL) exons (generates both)
+- **-m**  | **--max**: Maximum length for the exonizations. Default: 500nt.
 
-- **-b** | **--boundary**: [S,V]
-        - Boundary type (only used for local AS events). Options: S -- Strict (Default) V -- Variable
+- **-t**  | **--thres**: Minimum number of reads mapping the event. Default: 5 reads.
 
-- **-t** | **--threshold**: THRESHOLD
-        - Variability treshold (Default: 10nt. Only used forlocal AS events). In case of strict boundaries this argument is ignored
+- **-rand**  | **--rand**: Number of rounds for bootstrap testing. Default: 100.
 
-- **-l**  | **--exon-length**: (only used for local AS events). Defines the number of nucleotides to display in the output GTF. (Default: 100 nt)
+- **-rep**  | **--repeats**: Regions of the genome with repeats from maskerDB
 
 - **-h**  | **--help**: display the help message describing the different paramenters
 
@@ -67,7 +59,7 @@ For all those events giving rise to a new open reading frame and not likely to b
 Again, this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with the last part3:
 
 ```
-python "${ISOTOPE_path}"/exonizations_ISOTOPE_part2.py -r "${data_path}"/data/readCounts_TEST.tab --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --HLAclass /projects_rg/SCLC_cohorts/Smart/PHLAT/PHLAT_summary_ClassI.out --HLAtypes /projects_rg/SCLC_cohorts/tables/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan /projects_rg/SCLC_cohorts/tables/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /projects_rg/SCLC_cohorts/soft/netMHC-4.0/netMHC --netMHCpan /projects_rg/SCLC_cohorts/soft/netMHCpan-4.0/netMHCpan -mosea /users/genomics/juanluis/Software/MoSEA --orfs /genomics/users/juanluis/comprna/MxFinder/extract_orfs.py --rep "${data_path}"/annotation/hg19_repeats.bed -o "${output_path}" --username juanluis
+python "${ISOTOPE_path}"/exonizations_ISOTOPE_part2.py -r "${data_path}"/data/readCounts_TEST.tab --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --HLAclass /projects_rg/SCLC_cohorts/Smart/PHLAT/PHLAT_summary_ClassI.out --HLAtypes /projects_rg/SCLC_cohorts/tables/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan /projects_rg/SCLC_cohorts/tables/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /projects_rg/SCLC_cohorts/soft/netMHC-4.0/netMHC --netMHCpan /projects_rg/SCLC_cohorts/soft/netMHCpan-4.0/netMHCpan -mosea /users/genomics/juanluis/Software/MoSEA --orfs /genomics/users/juanluis/comprna/MxFinder --rep "${data_path}"/annotation/hg19_repeats.bed -o "${output_path}" --username juanluis --Intropolis "${data_path}"/annotation/intropolis.v1.hg19.filtered.tsv --tumor_specific --chess "${data_path}"/annotation/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe
 ```
 
 ### Part3:
