@@ -28,7 +28,7 @@ We detail here the description for each of the parameters:
 
 - **-r**  | **--reads**: Required. Reads mapped to junctions (file obtained through [Junckey](https://github.com/comprna/Junckey#1-format-star-output))
 
-- **-o**  | **--output**: output path
+- **-o**  | **--output**: Required. output path
 
 - **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the bootsrapping tests
 
@@ -36,7 +36,7 @@ We detail here the description for each of the parameters:
 
 - **-genome**  | **--genome**: Required. Genome annotation file.
 
-- **-mosea**  | **--mosea**: Required. MoSEA path
+- **-mosea**  | **--mosea**: Required. [MoSEA](https://github.com/comprna/MoSEA) path
 
 - **-m**  | **--max**: Maximum length for the exonizations. Default: 500nt.
 
@@ -52,13 +52,15 @@ We detail here the description for each of the parameters:
 
 ### Part2:
 
-In part 2 we will test the coverage of the exonizations with respect to the intronic regions by the empirical distribution. If provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option). For all the significant exonizations, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). 
+In part 2 we will test the coverage of the exonizations with respect to the intronic regions by the empirical distribution. If provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option (TODO: provide example file). For all the significant exonizations, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). 
 
 If selected by the user (--tumor_specific), ISOTOPE will extract the tumor-specific events by comparing them against the GTEX database (https://www.gtexportal.org/home/) and Intropolis database (https://github.com/nellore/intropolis). We have extracted the SE values from GTEX using SUPPA (https://github.com/comprna/SUPPA). We provide this file ([chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)). Additionally, the user could provide some extra control files to compare with (--control_path). They should be in the same format as readCounts_TEST.tab. Any exonizations over the threshold count on these controls will be censored from our exonization candidates.
 
-Quantification of isoform abundances for the same samples we're testing should be provided. This is used to ensure the splicing changes we're observing are on minimally expressed isoforms and to find which one is the most expressed associated transcript for each change. This will be the transcript we define as "wild-type" and the one we would use as the reference for checking if the splicing change could be giving rise to changes in the open reading frame. This file could be computed through pseudoalligners like Salmon (https://combine-lab.github.io/salmon/) or Kallisto (https://pachterlab.github.io/kallisto/about). We provide this file for the samples tested in the tutorial 
+Quantification of isoform abundances for the same samples we're testing should be provided. This is used to ensure the splicing changes we're observing are on minimally expressed isoforms and to find which one is the most expressed associated transcript for each change. This will be the transcript we define as "wild-type" and the one we would use as the reference for checking if the splicing change could be giving rise to changes in the open reading frame. This file could be computed through pseudoalligners like Salmon (https://combine-lab.github.io/salmon/) or Kallisto (https://pachterlab.github.io/kallisto/about). We provide this [file](https://github.com/comprna/ISOTOPE_supplementary/blob/main/iso_tpm.txt) for the samples tested in the tutorial. 
 
-For all those events giving rise to a new open reading frame and not likely to be degraded by non-sense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. We used both NetMHC and NetMHCpan. Both methods are very similar but there are some HLA types that are only covered by one of the methods. Users should feel free to choose either one or both outputs to analyze the predicted epitopes.  
+We make use of another software developed in the lab, MxFinder (https://github.com/JLTrincado/MxFinder). This package allows you to obtain the ORF sequences of the splicing changes.
+
+For all those events giving rise to a new open reading frame and not likely to be degraded by non-sense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. We used both NetMHC and NetMHCpan. Both methods are very similar but there are some HLA types that are only covered by one of the methods. Users should feel free to choose either one or both outputs to analyze the predicted epitopes. HLAtypes recognized by each of the methods are provided in this tutorial ([HLAtypes](https://github.com/comprna/ISOTOPE_supplementary/blob/main/NetMHC-4.0_HLA_types_accepted.tab), [HLAtypespan](https://github.com/comprna/ISOTOPE_supplementary/blob/main/NetMHCpan-4.0_HLA_types_accepted.tab)). In addition, the HLA genotyping for your samples needs to be provided. This could be computed through PHLAT (https://sites.google.com/site/phlatfortype/). We include here [HLAclass](https://github.com/comprna/ISOTOPE_supplementary/blob/main/PHLAT_summary_ClassI.out) for the tested samples 
 
 Again, this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with the last part3:
 
@@ -70,17 +72,33 @@ We detail here the description for each of the parameters:
 
 - **-r**  | **--reads**: Required. Reads mapped to junctions (file obtained through [Junckey](https://github.com/comprna/Junckey#1-format-star-output))
 
-- **-o**  | **--output**: output path
+- **-o**  | **--output**: Required. output path
 
 - **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the bootsrapping tests
 
 - **-g**  | **--gtf**: Required. Gtf annotation file. Only the exonic regions will be used.
 
-- **-trans**  | **--transcript**: Required. Transcript abundant expression file.  
+- **-HLAclass**  | **--HLAclass**: Required. HLA genotype of the samples.  
+
+- **-HLAtypes**  | **--HLAtypes**: Required. HLA alelles recognized by NetMHC.  
+
+- **-HLAtypespan**  | **--HLAtypespan**: Required. HLA alelles recognized by NetMHCpan.  
+
+- **-netMHC**  | **--netMHC**: Required. NetMHC path.  
+
+- **-netMHCpan**  | **--netMHCpan**: Required. NetMHCpan path.  
+
+- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
 
 - **-genome**  | **--genome**: Required. Genome annotation file.
 
-- **-mosea**  | **--mosea**: Required. MoSEA path
+- **-mosea**  | **--mosea**: Required. [MoSEA](https://github.com/comprna/MoSEA) path
+
+- **-mxfinder**  | **--mxfinder**: Required. [MxFinder](https://github.com/JLTrincado/MxFinder) path
+
+- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
+
+- **-mut**  | **--mutations**: Mutations path file.
 
 - **-m**  | **--max**: Maximum length for the exonizations. Default: 500nt.
 
@@ -88,9 +106,19 @@ We detail here the description for each of the parameters:
 
 - **-rand**  | **--rand**: Number of rounds for bootstrap testing. Default: 100.
 
+- **--tumor_specific**: Obtains tumor specific changes. Default: False
+
+- **--control_path**: If --tumor_specific is activated, user can provide their own control samples in the same format as --reads file.
+
+- **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (http://bit.ly/1SfBRTi)
+
+- **--chess**: If --tumor_specific is activated, user can provide path to CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)
+
 - **-rep**  | **--repeats**: Regions of the genome with repeats from maskerDB
 
-- **-h**  | **--help**: display the help message describing the different paramenters
+- **--temp**: Remove temporary files
+
+- **-h**  | **--help**: display the help message describing the different parameters
 
 ### Part3:
 
@@ -99,6 +127,22 @@ All the epitopes are evaluated to detect if these are actually neoepitopes gaine
 ```
 python "${ISOTOPE_path}"/exonizations_ISOTOPE_part3.py --HLAclass /projects_rg/SCLC_cohorts/Smart/PHLAT/PHLAT_summary_ClassI.out --HLAtypes /projects_rg/SCLC_cohorts/tables/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan /projects_rg/SCLC_cohorts/tables/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /projects_rg/SCLC_cohorts/soft/netMHC-4.0/netMHC --netMHCpan /projects_rg/SCLC_cohorts/soft/netMHCpan-4.0/netMHCpan -o "${output_path}"
 ```
+
+We detail here the description for each of the parameters:
+
+- **-o**  | **--output**: Required. output path
+
+- **-HLAclass**  | **--HLAclass**: Required. HLA genotype of the samples.  
+
+- **-HLAtypes**  | **--HLAtypes**: Required. HLA alelles recognized by NetMHC.  
+
+- **-HLAtypespan**  | **--HLAtypespan**: Required. HLA alelles recognized by NetMHCpan.  
+
+- **-netMHC**  | **--netMHC**: Required. NetMHC path.  
+
+- **-netMHCpan**  | **--netMHCpan**: Required. NetMHCpan path.  
+
+- **-h**  | **--help**: display the help message describing the different parameters
 
 # Alternative splice site
 
