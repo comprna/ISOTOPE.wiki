@@ -10,7 +10,9 @@ We have created a toy dataset ([readCounts_TEST.tab](https://github.com/comprna/
 
 ISOTOPE will extract in this first part all the associated significant exonizations. Any exon which junction boundaries have a number of reads above the selected threshold (by default 5) will be recovered. This threshold could be changed by --thres. To assess the significance of each exonization recovered, we generate random intronic positions of the gene loci in which the exonization is located. We obtained the coverage of our exonizations of interest and the random introns. This step is computationally intensive and has been prepared to be parallelized. When all jobs have finished, we can proceed with part2.
 
-The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) for obtaining splice site motifs. If provided ISOTOPE will look if the possible new exonizations are falling on repeated regions or regions with low complexity DNA sequences. Here we provide a [test bed file](https://github.com/comprna/ISOTOPE/blob/master/test_files/hg19_repeats_TEST_f.bed) obtained through RepeatMasker (http://www.repeatmasker.org/).
+The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) for obtaining splice site motifs. A genome fasta file needs to be provided (--genome).
+
+Additionally, if provided ISOTOPE will look if the new exonizations are falling on repeated regions or regions with low complexity DNA sequences. Here we provide a [test bed file](https://github.com/comprna/ISOTOPE/blob/master/test_files/hg19_repeats_TEST_f.bed) obtained through RepeatMasker (http://www.repeatmasker.org/).
 
 ISOTOPE_path is the path where the whole Github repository is located. data_path is the root path where the data will be stored. output_path is the path where the output files will be saved. Users should change these paths according to their system folders. We will refer to these paths in the rest of the tutorial.
 
@@ -19,8 +21,40 @@ ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
 data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
 output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/exonizations"
 
-python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.formatted.only_protein_coding.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --rep "${data_path}"/annotation/hg19_repeats_TEST_f.bed -o "${output_path}"
+python "${ISOTOPE_path}"/exonizations_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --rep "${data_path}"/annotation/hg19_repeats_TEST_f.bed -o "${output_path}"
 ```
+
+We detail here the description for each of the parameters (TO FINISH):
+
+- **-r**  | **--reads**: Required. Reads mapped to junctions (file obtained through [Junckey](https://github.com/comprna/Junckey#1-format-star-output))
+
+- **-o**  | **--output**: output path
+
+- **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the bootsrapping tests
+
+- **-p**  | **--pool-genes**: 
+  	  - Optional. Redefine genes by clustering together transcripts by genomic stranded overlap and sharing at least one exon.
+            It is crucial when creating ioe/ioi from annotations that are not loci-based, e.g.: RefSeq and UCSC genes.
+
+- **-e**  | **--event-type**: (only used for local AS events) space separated list of events to generate from the following list:
+
+  - **SE**: Skipping exon (SE)
+  - **SS**: Alternative 5' (A5) or 3' (A3) splice sites (generates both)
+  - **MX**: Mutually Exclusive (MX) exons
+  - **RI**: Retained intron (RI)
+  - **FL**: Alternative First (AF) and Last (AL) exons (generates both)
+
+- **-b** | **--boundary**: [S,V]
+        - Boundary type (only used for local AS events). Options: S -- Strict (Default) V -- Variable
+
+- **-t** | **--threshold**: THRESHOLD
+        - Variability treshold (Default: 10nt. Only used forlocal AS events). In case of strict boundaries this argument is ignored
+
+- **-l**  | **--exon-length**: (only used for local AS events). Defines the number of nucleotides to display in the output GTF. (Default: 100 nt)
+
+- **-h**  | **--help**: display the help message describing the different paramenters
+
+
 
 ### Part2:
 
