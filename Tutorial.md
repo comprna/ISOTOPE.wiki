@@ -98,8 +98,6 @@ We detail here the description for each of the parameters:
 
 - **-mxfinder**  | **--mxfinder**: Required. [MxFinder](https://github.com/JLTrincado/MxFinder) path
 
-- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
-
 - **-mut**  | **--mutations**: Mutations path file.
 
 - **-m**  | **--max**: Maximum length for the exonizations. Default: 500nt.
@@ -193,8 +191,6 @@ We detail here the description for each of the parameters:
 
 - **-mxfinder**  | **--mxfinder**: Required. [MxFinder](https://github.com/JLTrincado/MxFinder) path
 
-- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
-
 - **-mut**  | **--mutations**: Mutations path file.
 
 - **-m**  | **--max**: Maximum length for the exonizations. Default: 500nt.
@@ -279,8 +275,6 @@ We detail here the description for each of the parameters:
 - **-mosea**  | **--mosea**: Required. [MoSEA](https://github.com/comprna/MoSEA) path
 
 - **-mxfinder**  | **--mxfinder**: Required. [MxFinder](https://github.com/JLTrincado/MxFinder) path
-
-- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
 
 - **-mut**  | **--mutations**: Mutations path file.
 
@@ -396,8 +390,6 @@ We detail here the description for each of the parameters:
 - **-mosea**  | **--mosea**: Required. [MoSEA](https://github.com/comprna/MoSEA) path
 
 - **-mxfinder**  | **--mxfinder**: Required. [MxFinder](https://github.com/JLTrincado/MxFinder) path
-
-- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
 
 - **-t**  | **--thres**: Minimum expression to consider an intron valid. Default: 1.
 
