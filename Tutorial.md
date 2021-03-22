@@ -300,7 +300,7 @@ We detail here the description for each of the parameters:
 
 - **-h**  | **--help**: display the help message describing the different parameters
 
-Part2:
+### Part2:
 
 All the epitopes are evaluated to detect if these are actually neoepitopes gained because of the splicing alteration (neoskipping_NetMHC-4.0_neoantigens_type_gained.tab, neoskipping_NetMHCpan-4.0_neoantigens_type_gained.tab) or lost comparing against the self-antigens created by reference transcripts (neoskipping_NetMHC-4.0_neoantigens_type_lost.tab, neoskipping_NetMHCpan-4.0_neoantigens_type_lost.tab).
 
@@ -332,7 +332,7 @@ In this part1, ISOTOPE will extract the tumor-specific introns by comparing them
 
 From the surviving introns from the previous step, we will check n random intronic loci on the same gene to test against our intronic abundances. This step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2: 
 
-Part1:
+### Part1:
 
 ```
 ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
@@ -363,7 +363,7 @@ python "${ISOTOPE_path}"/IR_ISOTOPE_part1.py -i "${data_path}"/annotation/iso_tp
 
 - **-h**  | **--help**: display the help message describing the different parameters
 
-Part2:
+### Part2:
 
 From all significant introns according to the previous test, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (IR_ORF_filtered_peptide_change.tab). For all those introns giving rise to a new open reading frame and not likely to be degraded by nonsense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. Again, this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with the last part3:
 
@@ -412,11 +412,25 @@ We detail here the description for each of the parameters:
 
 Part3 just summarised all calculations from part2. Epitopes are evaluated to detect if these are actually neoepitopes gained because of the splicing alteration (IR_NetMHC-4.0_neoantigens_type_gained.tab, IR_NetMHCpan-4.0_neoantigens_type_gained.tab) or lost comparing against the self-antigens created by reference transcripts (IR_NetMHC-4.0_neoantigens_type_lost.tab, IR_NetMHCpan-4.0_neoantigens_type_lost.tab)
 
-
-
 ```
 python "${ISOTOPE_path}"/IR_ISOTOPE_part3.py --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan -o "${output_path}" 
 ```
+We detail here the description for each of the parameters:
+
+- **-o**  | **--output**: Required. output path
+
+- **-HLAclass**  | **--HLAclass**: Required. HLA genotype of the samples.  
+
+- **-HLAtypes**  | **--HLAtypes**: Required. HLA alelles recognized by NetMHC.  
+
+- **-HLAtypespan**  | **--HLAtypespan**: Required. HLA alelles recognized by NetMHCpan.  
+
+- **-netMHC**  | **--netMHC**: Required. NetMHC path.  
+
+- **-netMHCpan**  | **--netMHCpan**: Required. NetMHCpan path.  
+
+- **-h**  | **--help**: display the help message describing the different parameters
+
 Necessary packages:
 
 - bedtools
