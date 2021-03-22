@@ -4,7 +4,7 @@ For the obtention of exonizations, neoskipping and A5_A3 events, the first input
 
 # Exonizations
 
-We have created a toy dataset ([readCounts_TEST.tab](https://github.com/comprna/ISOTOPE/blob/master/test_files/readCounts_TEST.tab)) with one of the genes (ERF) from which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). This change in the putative coding sequence could give rise to a region potentially recognize by the HLA system, increasing the likelihood to be recognized as a neoantigen. This file has been generated through Junckey (https://github.com/comprna/Junckey#1-format-star-output). Visit Junckey github to know how to extract junctions read counts from your files.
+We have created a toy dataset ([readCounts_TEST.tab](https://github.com/comprna/ISOTOPE/blob/master/test_files/readCounts_TEST.tab)) with some of genes from which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). This changes in the putative coding sequence could give rise to new regions potentially bound by the HLA system, increasing the likelihood to be recognized as neoantigens. This file has been generated through Junckey (https://github.com/comprna/Junckey#1-format-star-output). Visit Junckey github to know how to extract junctions read counts from your files.
 
 ### Part1:
 
@@ -247,30 +247,84 @@ We detail here the description for each of the parameters:
 
 ### Part1:
 
-In a similar way as with the exonizations, ISOTOPE will extract all the associated significant neoskipping events. To assess the significance of each event recovered, ISOTOPE compares the reads mapping to each event against random junctions obtained on the same gene by empirical distribution. For all the events passing the previous filters, ISOTOPE will evaluate the likelihood to generate new open reading frames with respect to the canonical associated transcript (A5_A3_ORF.tab). Finally, the translated peptides are evaluated for their affinity for the MHC complex. Again this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2:
-
-ISOTOPE will extract all the neoskipping events. To assess the significance of each event recovered by --fold option only events with a greater fold of reads mapping the neoskipping with respect to the spanned junctions will be retained.
- 
-
+In a similar way as with the exonizations, ISOTOPE will extract all the neoskipping events. To assess the significance of each event recovered by --fold option only events with a greater fold of reads mapping the neoskipping with respect to the spanned junctions will be retained (Default: 1). For all the events passing the filters, ISOTOPE will evaluate the likelihood to generate new open reading frames with respect to the canonical associated transcript (all_neoskipping_filtered_peptide_change.tab). Finally, the translated peptides are evaluated for their affinity for the MHC complex. Again this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2:
 
 ```
-python "${ISOTOPE_path}"/Neoskipping_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -c "${data_path}"/annotation/Ensembl_gene_conversion.txt -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --mxfinder /users/genomics/juanluis/Software/MxFinder --rep "${data_path}"/annotation/hg19_repeats.bed -o "${output_path}" --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan --rep "${data_path}"/annotation/hg19_repeats_TEST.bed -o "${output_path}" --username juanluis
+python "${ISOTOPE_path}"/Neoskipping_ISOTOPE_part1.py -r "${data_path}"/data/readCounts_TEST.tab --transcript "${data_path}"/data/iso_tpm.txt --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --mxfinder /users/genomics/juanluis/Software/MxFinder -o "${output_path}" --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan --temp -o "${output_path}" --Intropolis "${data_path}"/annotation/intropolis.v1.hg19.filtered.tsv --chess "${data_path}"/annotation/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe  
 ```
+We detail here the description for each of the parameters:
 
+- **-r**  | **--reads**: Required. Reads mapped to junctions (file obtained through [Junckey](https://github.com/comprna/Junckey#1-format-star-output))
+
+- **-o**  | **--output**: Required. output path
+
+- **-trans**  | **--transcript**: Required. Transcript expression file
+
+- **-g**  | **--gtf**: Required. Gtf annotation file. Only the exonic regions will be used.
+
+- **-HLAclass**  | **--HLAclass**: Required. HLA genotype of the samples.  
+
+- **-HLAtypes**  | **--HLAtypes**: Required. HLA alelles recognized by NetMHC.  
+
+- **-HLAtypespan**  | **--HLAtypespan**: Required. HLA alelles recognized by NetMHCpan.  
+
+- **-netMHC**  | **--netMHC**: Required. NetMHC path.  
+
+- **-netMHCpan**  | **--netMHCpan**: Required. NetMHCpan path.  
+
+- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
+
+- **-genome**  | **--genome**: Required. Genome annotation file.
+
+- **-mosea**  | **--mosea**: Required. [MoSEA](https://github.com/comprna/MoSEA) path
+
+- **-mxfinder**  | **--mxfinder**: Required. [MxFinder](https://github.com/JLTrincado/MxFinder) path
+
+- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
+
+- **-mut**  | **--mutations**: Mutations path file.
+
+- **-m**  | **--max**: Maximum length for the exonizations. Default: 500nt.
+
+- **-t**  | **--thres**: Minimum number of reads mapping the event. Default: 5 reads.
+
+- **-f**  | **--fold**: Minimum fold of reads mapping the neoskipping with respect to the spanned junctions. Default: 0.
+
+- **--tumor_specific**: Obtains tumor specific changes. Default: False
+
+- **--control_path**: If --tumor_specific is activated, user can provide their own control samples in the same format as --reads file.
+
+- **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (http://bit.ly/1SfBRTi)
+
+- **--chess**: If --tumor_specific is activated, user can provide path to CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)
+
+- **--temp**: Remove temporary files
+
+- **-h**  | **--help**: display the help message describing the different parameters
 
 Part2:
 
+All the epitopes are evaluated to detect if these are actually neoepitopes gained because of the splicing alteration (neoskipping_NetMHC-4.0_neoantigens_type_gained.tab, neoskipping_NetMHCpan-4.0_neoantigens_type_gained.tab) or lost comparing against the self-antigens created by reference transcripts (neoskipping_NetMHC-4.0_neoantigens_type_lost.tab, neoskipping_NetMHCpan-4.0_neoantigens_type_lost.tab).
+
 ```
-conda activate python3.7
-module load R
-module load BEDTools
-
-ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
-data_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE"
-output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/neoskipping"
-
 python "${ISOTOPE_path}"/Neoskipping_ISOTOPE_part2.py --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan -o "${output_path}"
 ```
+
+We detail here the description for each of the parameters:
+
+- **-o**  | **--output**: Required. output path
+
+- **-HLAclass**  | **--HLAclass**: Required. HLA genotype of the samples.  
+
+- **-HLAtypes**  | **--HLAtypes**: Required. HLA alelles recognized by NetMHC.  
+
+- **-HLAtypespan**  | **--HLAtypespan**: Required. HLA alelles recognized by NetMHCpan.  
+
+- **-netMHC**  | **--netMHC**: Required. NetMHC path.  
+
+- **-netMHCpan**  | **--netMHCpan**: Required. NetMHCpan path.  
+
+- **-h**  | **--help**: display the help message describing the different parameters
 
 # Intron retention (IR)
 
