@@ -284,8 +284,6 @@ We detail here the description for each of the parameters:
 
 - **-mut**  | **--mutations**: Mutations path file.
 
-- **-m**  | **--max**: Maximum length for the exonizations. Default: 500nt.
-
 - **-t**  | **--thres**: Minimum number of reads mapping the event. Default: 5 reads.
 
 - **-f**  | **--fold**: Minimum fold of reads mapping the neoskipping with respect to the spanned junctions. Default: 0.
@@ -343,18 +341,78 @@ output_path="/users/genomics/juanluis/SCLC_cohorts/Smart/test_ISOTOPE/IR"
 
 python "${ISOTOPE_path}"/IR_ISOTOPE_part1.py -i "${data_path}"/annotation/iso_tpm_introns_TEST.txt -b "${data_path}"/data/STAR --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -o "${output_path}"
 ```
+- **-i**  | **--introns**: Required. Intron quantification file (obtained through [kma]((https://github.com/pachterlab/kma)))
 
-From all significant introns according to the previous test, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (IR_ORF_filtered_peptide_change.tab). For all those introns giving rise to a new open reading frame and not likely to be degraded by nonsense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. Again, this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with the last part3:
+- **-o**  | **--output**: Required. output path
+
+- **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the bootsrapping tests
+
+- **-g**  | **--gtf**: Required. Gtf annotation file. Only the exonic regions will be used.
+
+- **-t**  | **--thres**: Minimum expression for the intron candidates. Default: 1.
+
+- **-rand**  | **--rand**: Number of rounds for bootstrap testing. Default: 100.
+
+- **--tumor_specific**: Obtains tumor specific changes. Default: False
+
+- **--control_path**: If --tumor_specific is activated, user can provide their own control samples in the same format as --introns file.
+
+- **--chess**: If --tumor_specific is activated, user can provide path to CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe)
+
+- **--temp**: Remove temporary files
+
+- **-h**  | **--help**: display the help message describing the different parameters
 
 Part2:
+
+From all significant introns according to the previous test, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (IR_ORF_filtered_peptide_change.tab). For all those introns giving rise to a new open reading frame and not likely to be degraded by nonsense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. Again, this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with the last part3:
 
 ```
 python "${ISOTOPE_path}"/IR_ISOTOPE_part2.py --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --mxfinder /users/genomics/juanluis/Software/MxFinder -o "${output_path}" --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan --username juanluis
 ```
 
+We detail here the description for each of the parameters:
+
+- **-trans**  | **--transcript**: Required. Transcript expression file
+
+- **-o**  | **--output**: Required. output path
+
+- **-genome**  | **--genome**: Required. Genome annotation file.
+
+- **-g**  | **--gtf**: Required. Gtf annotation file. Only the exonic regions will be used.
+
+- **-HLAclass**  | **--HLAclass**: Required. HLA genotype of the samples.  
+
+- **-HLAtypes**  | **--HLAtypes**: Required. HLA alelles recognized by NetMHC.  
+
+- **-HLAtypespan**  | **--HLAtypespan**: Required. HLA alelles recognized by NetMHCpan.  
+
+- **-netMHC**  | **--netMHC**: Required. NetMHC path.  
+
+- **-netMHCpan**  | **--netMHCpan**: Required. NetMHCpan path.  
+
+- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
+
+- **-mosea**  | **--mosea**: Required. [MoSEA](https://github.com/comprna/MoSEA) path
+
+- **-mxfinder**  | **--mxfinder**: Required. [MxFinder](https://github.com/JLTrincado/MxFinder) path
+
+- **-user**  | **--user**: Required. Cluster user name. This is necessary for the pipeline to wait for the pending jobs in the cluster
+
+- **-t**  | **--thres**: Minimum expression to consider an intron valid. Default: 1.
+
+- **--tumor_specific**: Obtains tumor specific changes. Default: False
+
+- **--temp**: Remove temporary files
+
+- **-h**  | **--help**: display the help message describing the different parameters
+
+
+### Part3:
+
 Part3 just summarised all calculations from part2. Epitopes are evaluated to detect if these are actually neoepitopes gained because of the splicing alteration (IR_NetMHC-4.0_neoantigens_type_gained.tab, IR_NetMHCpan-4.0_neoantigens_type_gained.tab) or lost comparing against the self-antigens created by reference transcripts (IR_NetMHC-4.0_neoantigens_type_lost.tab, IR_NetMHCpan-4.0_neoantigens_type_lost.tab)
 
-Part3:
+
 
 ```
 python "${ISOTOPE_path}"/IR_ISOTOPE_part3.py --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan -o "${output_path}" 
