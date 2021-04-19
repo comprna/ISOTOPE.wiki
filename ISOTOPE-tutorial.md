@@ -1,20 +1,20 @@
-ISOTOPE allows you to obtain exonizations, neoskipping and A5_A3 events from junction read files and evaluate their immunogenic potential. In addition, it also evaluated the immunogenic potential of introns from intron abundance files. In this tutorial, we're gonna cover the necessary steps to recover each type of event. We provide some toy datasets for testing. If there is anything unclear or not working feel free to post an issue on GitHub and we will respond as soon as possible.
+ISOTOPE allows you to obtain exonizations, neoskipping, and alternative 5'/3' splice site (A5_A3) events from a file of splicing junction from sequencing reads, and evaluate their immunogenic potential. In addition, it also evaluates the immunogenic potential of introns from retained-intron abundance files. In this tutorial, we provide all the necessary steps to recover each type of event. We provide some toy datasets for testing. If there is anything unclear or not working feel free to post an issue on GitHub and we will respond as soon as possible.
 
-For the obtention of exonizations, neoskipping and A5_A3 events, the first input are the read counts mapped to all possible junctions in the genome. This file (readCounts.tab) is created through Junckey (https://github.com/comprna/Junckey#1-format-star-output). From these junctions, ISOTOPE will obtain splicing events.
+To obtain exonizations, neoskipping, and A5_A3 events, the first required input is a file with the read counts for all possible junctions in the genome. This file (readCounts.tab) is created with Junckey (https://github.com/comprna/Junckey#1-format-star-output). From these junctions, ISOTOPE will obtain splicing events.
 
 # Exonizations
 
-We have created a toy dataset ([readCounts_TEST.tab](https://github.com/comprna/ISOTOPE/blob/master/test_files/readCounts_TEST.tab)) with some of genes from which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). This changes in the putative coding sequence could give rise to new regions potentially bound by the HLA system, increasing the likelihood to be recognized as neoantigens. This file has been generated through Junckey (https://github.com/comprna/Junckey#1-format-star-output). Visit Junckey github to know how to extract junctions read counts from your files.
+We have created a toy dataset ([readCounts_TEST.tab](https://github.com/comprna/ISOTOPE/blob/master/test_files/readCounts_TEST.tab)) with some of the genes for which we have detected neoepitopes from splicing events (source data from Smart et al, 2018). These changes in the putative coding sequence could give rise to new regions potentially bound by the HLA system, increasing the likelihood to be recognized as neoantigens. This file has been generated with Junckey (https://github.com/comprna/Junckey#1-format-star-output). Visit Junckey GitHub page to see how to extract junction read counts.
 
 ### Part1:
 
-ISOTOPE will extract in this first part all the associated significant exonizations. Any exon which junction boundaries have a number of reads above the selected threshold (by default 5) will be recovered. This threshold could be changed by --thres. To assess the significance of each exonization recovered, we generate random intronic positions of the gene loci in which the exonization is located. We obtained the coverage of our exonizations of interest and the random introns. This step is computationally intensive and has been prepared to be parallelized. When all jobs have finished, we can proceed with part2.
+In this first part, ISOTOPE will extract all the significant exonizations. Any exon whose junction boundaries are supported by a number of reads above the selected threshold (by default 5) will be recovered. This threshold could be changed by --thres. To assess the significance of each exonization recovered, ISOTOPE generates random intronic positions of the gene locus in which the exonization is located and compares the coverage of the exonizations of interest with that from the random introns. This step is computationally intensive and has been prepared to be parallelized. When all jobs have finished, we can proceed with part2.
 
-The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) for obtaining splice site motifs. A genome fasta file needs to be provided (--genome).
+The pipeline uses MoSEA software (https://github.com/comprna/MoSEA) to obtain splice site motifs. A genome fasta file needs to be provided (--genome).
 
-Additionally, if provided ISOTOPE will look if the new exonizations are falling on repeated regions or regions with low complexity DNA sequences. Here we provide a [test bed file](https://github.com/comprna/ISOTOPE/blob/master/test_files/hg19_repeats_TEST_f.bed) obtained through RepeatMasker (http://www.repeatmasker.org/).
+Additionally, if a file of repetitive elements is provided, ISOTOPE will look if the new exonizations fall on repetitive regions or regions with low complexity. Here we provide a [test bed file](https://github.com/comprna/ISOTOPE/blob/master/test_files/hg19_repeats_TEST_f.bed) obtained from RepeatMasker (http://www.repeatmasker.org/).
 
-ISOTOPE_path is the path where the whole Github repository is located. data_path is the root path where the data will be stored. output_path is the path where the output files will be saved. Users should change these paths according to their system folders. We will refer to these paths in the rest of the tutorial.
+ISOTOPE_path is the path where the whole GitHub repository is located. data_path is the root path where the data will be stored. output_path is the path where the output files will be saved. Users should change these paths according to their system folders. We will refer to these paths in the rest of the tutorial.
 
 ```
 ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
@@ -30,9 +30,9 @@ We detail here the description for each of the parameters:
 
 - **-o**  | **--output**: Required. output path
 
-- **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the bootsrapping tests
+- **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the bootstrapping tests
 
-- **-g**  | **--gtf**: Required. Gtf annotation file. Only the exonic regions will be used.
+- **-g**  | **--gtf**: Required. GTF annotation file. Only the exonic regions will be used.
 
 - **-genome**  | **--genome**: Required. Genome annotation file.
 
@@ -52,7 +52,7 @@ We detail here the description for each of the parameters:
 
 ### Part2:
 
-In part 2 we will test the coverage of the exonizations with respect to the intronic regions by the empirical distribution. If provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option (TODO: provide example file). For all the significant exonizations, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). 
+In part 2, ISOTOPE tests the coverage of the exonizations with respect to the intronic regions using an empirical distribution. If a file with genomic mutations is provided, ISOTOPE will look for mutations falling nearby the exonizations (-mut | --mutations option (TODO: provide example file). For all the significant exonizations, ISOTOPE will evaluate if they would produce new open reading frames by comparing against the canonical associated transcript (all_exonizations_ORF.tab). 
 
 If selected by the user (--tumor_specific), ISOTOPE will extract the tumor-specific events by comparing them against the GTEX database (https://www.gtexportal.org/home/) and Intropolis database (https://github.com/nellore/intropolis). We have extracted the SE values from GTEX using SUPPA (https://github.com/comprna/SUPPA). We provide this file ([chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)). Additionally, the user could provide some extra control files to compare with (--control_path). They should be in the same format as readCounts_TEST.tab. Any exonizations over the threshold count on these controls will be censored from our exonization candidates.
 
