@@ -205,9 +205,9 @@ We detail here the description for each of the parameters:
 
 - **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (http://bit.ly/1SfBRTi)
 
-- **--chessA5**: If --tumor_specific is activated, user can provide path to the CHESS file with A5' events (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_A5_strict.ioe)
+- **--chessA5**: If --tumor_specific is activated, the user must provide the path to the CHESS file with A5' events (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_A5_strict.ioe)
 
-- **--chessA3**: If --tumor_specific is activated, user can provide path to the CHESS file with A3' events  (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_A3_strict.ioe)
+- **--chessA3**: If --tumor_specific is activated, the user must provide the path to the CHESS file with A3' events  (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_A3_strict.ioe)
 
 - **-rep**  | **--repeats**: Regions of the genome with repeats from maskerDB
 
@@ -243,7 +243,7 @@ We detail here the description for each of the parameters:
 
 ### Part1:
 
-In a similar way as with the exonizations, ISOTOPE will extract all the neoskipping events. To assess the significance of each event recovered by --fold option only events with a greater fold of reads mapping the neoskipping with respect to the spanned junctions will be retained (Default: 1). For all the events passing the filters, ISOTOPE will evaluate the likelihood to generate new open reading frames with respect to the canonical associated transcript (all_neoskipping_filtered_peptide_change.tab). Finally, the translated peptides are evaluated for their affinity for the MHC complex. Again this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2:
+In a similar way as with the exonizations, ISOTOPE will extract all the neoskipping events. To assess the significance of each event recovered by --fold option only events with a greater fold of reads mapping the neoskipping with respect to the spanned junctions will be retained (Default: 1). For all the events passing the filters, ISOTOPE will evaluate the likelihood to generate new open reading frames with respect to the canonical associated transcript (all_neoskipping_filtered_peptide_change.tab). Finally, the translated peptides are evaluated for their affinity for the MHC complex. This step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2:
 
 ```
 ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
@@ -256,11 +256,11 @@ We detail here the description for each of the parameters:
 
 - **-r**  | **--reads**: Required. Reads mapped to junctions (file obtained through [Junckey](https://github.com/comprna/Junckey#1-format-star-output))
 
-- **-o**  | **--output**: Required. output path
+- **-o**  | **--output**: Required. Output path.
 
-- **-trans**  | **--transcript**: Required. Transcript expression file
+- **-trans**  | **--transcript**: Required. Transcript expression file.
 
-- **-g**  | **--gtf**: Required. Gtf annotation file. Only the exonic regions will be used.
+- **-g**  | **--gtf**: Required. GTF annotation file. Only the exonic regions will be used.
 
 - **-HLAclass**  | **--HLAclass**: Required. HLA genotype of the samples.  
 
@@ -286,13 +286,13 @@ We detail here the description for each of the parameters:
 
 - **-f**  | **--fold**: Minimum fold of reads mapping the neoskipping with respect to the spanned junctions. Default: 0.
 
-- **--tumor_specific**: Obtains tumor specific changes. Default: False
+- **--tumor_specific**: Obtains tumor-specific changes. Default: False
 
 - **--control_path**: If --tumor_specific is activated, user can provide their own control samples in the same format as --reads file.
 
 - **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (http://bit.ly/1SfBRTi)
 
-- **--chess**: If --tumor_specific is activated, user can provide path to CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)
+- **--chess**: If --tumor_specific is activated, the user must provide the path to the CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)
 
 - **--temp**: Remove temporary files
 
@@ -326,9 +326,9 @@ We detail here the description for each of the parameters:
 
 For the analysis of IR changes the quantification of intron abundances needs to be computed. We provide a toy dataset for the tutorial [iso_tpm_introns_TEST.txt](https://github.com/comprna/ISOTOPE/blob/master/test_files/iso_tpm_introns_TEST.txt). This file has been obtained using kma (https://github.com/pachterlab/kma). Each line is an intronic region and the columns are all the normalized abundances values for each of the samples (in this case TPMs, but any normalized expression could be valid).
 
-In this part1, ISOTOPE will extract the tumor-specific introns by comparing them against the GTEX database (https://www.gtexportal.org/home/) if flag --tumor_specific is set. We have extracted the IR values from GTEX using SUPPA (https://github.com/comprna/SUPPA). We provide this file ([chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe)). Additionally, the user could provide some extra control files to compare with (--introns_normal). They should be in the same format as iso_tpm_introns_TEST.txt. Any intron that is minimally expressed (by default 1, user can change this value by --thres) on these controls will be censored from our intronic candidates.
+In this part1, ISOTOPE will extract the tumor-specific introns by comparing them against the GTEX database (https://www.gtexportal.org/home/) if flag --tumor_specific is set. We have extracted the IR events from GTEX using SUPPA (https://github.com/comprna/SUPPA). We provide this file ([chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe)). Additionally, the user could provide some extra control files to compare with (--introns_normal). They should be in the same format as iso_tpm_introns_TEST.txt. Any IR event that is minimally expressed (by default 1, this value can be changed with the parameter --thres) in these control samples will be censored from our IR candidates.
 
-From the surviving introns from the previous step, we will check n random intronic loci on the same gene to test against our intronic abundances. This step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2: 
+For each of the surviving IR events from the previous step, we will compare its expression level with n random intronic positions to test significance. This step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2: 
 
 ### Part1:
 
@@ -343,19 +343,19 @@ python "${ISOTOPE_path}"/IR_ISOTOPE_part1.py -i "${data_path}"/annotation/iso_tp
 
 - **-o**  | **--output**: Required. output path
 
-- **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the bootsrapping tests
+- **-b**  | **--bam**: Required. Path to STAR output. ISOTOPE will make use of the mapped reads to do the empirical tests
 
-- **-g**  | **--gtf**: Required. Gtf annotation file. Only the exonic regions will be used.
+- **-g**  | **--gtf**: Required. GTF annotation file. Only the exonic regions will be used.
 
 - **-t**  | **--thres**: Minimum expression for the intron candidates. Default: 1.
 
 - **-rand**  | **--rand**: Number of rounds for bootstrap testing. Default: 100.
 
-- **--tumor_specific**: Obtains tumor specific changes. Default: False
+- **--tumor_specific**: Obtains tumor-specific changes. Default: False
 
 - **--control_path**: If --tumor_specific is activated, user can provide their own control samples in the same format as --introns file.
 
-- **--chess**: If --tumor_specific is activated, user can provide path to CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe)
+- **--chess**: If --tumor_specific is activated, the user must provide a path to the CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_RI_strict.ioe)
 
 - **--temp**: Remove temporary files
 
@@ -363,13 +363,13 @@ python "${ISOTOPE_path}"/IR_ISOTOPE_part1.py -i "${data_path}"/annotation/iso_tp
 
 ### Part2:
 
-From all significant introns according to the previous test, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (IR_ORF_filtered_peptide_change.tab). For all those introns giving rise to a new open reading frame and not likely to be degraded by nonsense mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood the translated peptides could generate epitopes bound by MHC complex. Again, this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with the last part3:
+From all significant introns according to the previous test, ISOTOPE will evaluate if they would drive new open reading frames by comparing against the canonical associated transcript (IR_ORF_filtered_peptide_change.tab). For all those introns giving rise to a new open reading frame and not likely to be degraded by nonsense-mediated decay pathway, using NetMHC (https://services.healthtech.dtu.dk/service.php?NetMHC-4.0) and NetMHCpan (https://services.healthtech.dtu.dk/service.php?NetMHCpan-4.1) we evaluate the likelihood that the translated peptides could generate epitopes bound by MHC complex. Again, this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with the last part3:
 
 ```
 python "${ISOTOPE_path}"/IR_ISOTOPE_part2.py --transcript /projects_rg/SCLC_cohorts/Smart/Salmon/iso_tpm.txt --gtf "${data_path}"/annotation/Homo_sapiens.GRCh37.75.gtf -genome /genomics/users/juanluis/Software/MoSEA-master/test_files/genome/hg19.fa -mosea /users/genomics/juanluis/Software/MoSEA --mxfinder /users/genomics/juanluis/Software/MxFinder -o "${output_path}" --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan --username juanluis --tumor_specific
 ```
 
-We detail here the description for each of the parameters:
+We detail here the description of the parameters:
 
 - **-trans**  | **--transcript**: Required. Transcript expression file
 
@@ -406,12 +406,12 @@ We detail here the description for each of the parameters:
 
 ### Part3:
 
-Part3 just summarised all calculations from part2. Epitopes are evaluated to detect if these are actually neoepitopes gained because of the splicing alteration (IR_NetMHC-4.0_neoantigens_type_gained.tab, IR_NetMHCpan-4.0_neoantigens_type_gained.tab) or lost comparing against the self-antigens created by reference transcripts (IR_NetMHC-4.0_neoantigens_type_lost.tab, IR_NetMHCpan-4.0_neoantigens_type_lost.tab)
+Part3 just summarises all calculations from part2. Epitopes are evaluated to detect if these are actually neoepitopes derived from a splicing alteration (IR_NetMHC-4.0_neoantigens_type_gained.tab, IR_NetMHCpan-4.0_neoantigens_type_gained.tab) or potentially depleted by comparing against the candidate self-antigens in the reference transcripts (IR_NetMHC-4.0_neoantigens_type_lost.tab, IR_NetMHCpan-4.0_neoantigens_type_lost.tab)
 
 ```
 python "${ISOTOPE_path}"/IR_ISOTOPE_part3.py --HLAclass "${data_path}"/annotation/PHLAT_summary_ClassI.out --HLAtypes "${data_path}"/annotation/NetMHC-4.0_HLA_types_accepted.tab --HLAtypespan "${data_path}"/annotation/NetMHCpan-4.0_HLA_types_accepted.tab --netMHC /genomics/users/juanluis/Software/netMHC-4.0/netMHC --netMHCpan /genomics/users/juanluis/Software/netMHCpan-4.0/netMHCpan -o "${output_path}" 
 ```
-We detail here the description for each of the parameters:
+We detail here the description of the parameters:
 
 - **-o**  | **--output**: Required. output path
 
@@ -427,7 +427,7 @@ We detail here the description for each of the parameters:
 
 - **-h**  | **--help**: display the help message describing the different parameters
 
-Necessary packages:
+Required packages:
 
 - bedtools
 - MoSEA
