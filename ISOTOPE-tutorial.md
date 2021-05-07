@@ -110,7 +110,7 @@ We detail here the description for each of the parameters:
 
 - **--control_path**: If --tumor_specific is activated, user can provide their own control samples in the same format as --reads file.
 
-- **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (http://bit.ly/1SfBRTi)
+- **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (https://figshare.com/s/ae2283696db044488c32)
 
 - **--chess**: If --tumor_specific is activated, user can provide path to the CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)
 
@@ -152,7 +152,7 @@ Here we describe the steps to obtain alternative splice site events. The initial
 
 In a similar way as with the exonizations, ISOTOPE will extract all the associated significant alternative splice site events. To assess the significance of each event recovered, ISOTOPE compares the reads mapping to each event against random junctions obtained on the same gene by empirical distribution. For all the events passing the previous filters, ISOTOPE will evaluate the likelihood to generate new open reading frames with respect to the canonical associated transcript (A5_A3_ORF.tab). Finally, the translated peptides are evaluated for their affinity for the MHC complex. Again this step is computationally intensive and has been parallelized. When all jobs have finished, we can proceed with part2.
 
-This time we deactivate --tumor_specific flag (we just do not include it on the command), because the A5_A3 events on our toy dataset are not tumor-specific. We include the Intropolis and CHESS paths if the user is interested to apply it on their data. CHESS files for A5_A3 events are also provided ([chess2.0_assembly_hg19_CrossMap.events_A5_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_A5_strict.ioe), [chess2.0_assembly_hg19_CrossMap.events_A3_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_A3_strict.ioe))
+This time we deactivate --tumor_specific flag (we just do not include it on the command), because the A5_A3 events on our toy dataset are not tumor-specific. We include the Intropolis and CHESS paths if the user is interested to apply it on their data. CHESS files for A5_A3 events are provided ([chess2.0_assembly_hg19_CrossMap.events_A5_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_A5_strict.ioe), [chess2.0_assembly_hg19_CrossMap.events_A3_strict.ioe](https://github.com/comprna/ISOTOPE/blob/master/test_files/chess2.0_assembly_hg19_CrossMap.events_A3_strict.ioe)) as well as the Intropolis dataset (https://figshare.com/s/ae2283696db044488c32)
 
 ```
 ISOTOPE_path="/users/genomics/juanluis/Software/ISOTOPE"
@@ -203,7 +203,7 @@ We detail here the description for each of the parameters:
 
 - **--control_path**: If --tumor_specific is activated, user can provide their own control samples in the same format as --reads file.
 
-- **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (http://bit.ly/1SfBRTi)
+- **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (https://figshare.com/s/ae2283696db044488c32)
 
 - **--chessA5**: If --tumor_specific is activated, the user must provide the path to the CHESS file with A5' events (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_A5_strict.ioe)
 
@@ -290,7 +290,7 @@ We detail here the description for each of the parameters:
 
 - **--control_path**: If --tumor_specific is activated, user can provide their own control samples in the same format as --reads file.
 
-- **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (http://bit.ly/1SfBRTi)
+- **--Intropolis**: If --tumor_specific is activated, user can provide path to Intropolis file (https://figshare.com/s/ae2283696db044488c32)
 
 - **--chess**: If --tumor_specific is activated, the user must provide the path to the CHESS file (https://github.com/comprna/ISOTOPE_supplementary/blob/main/chess2.0_assembly_hg19_CrossMap.events_SE_strict.ioe)
 
